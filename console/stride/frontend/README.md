@@ -46,8 +46,8 @@ number keys switch screens and `&dmk=1` pulls the safety key.
   that woke the screen, and accelerate on a hold.
 - **5 Hz updates.** Kotlin pushes a snapshot five times a second. Components
   read single fields through `useField('speed')` so only the numbers that
-  changed re-render. The live chart (heart rate, speed, incline) is drawn on a
-  canvas, not built as DOM, and moves once a second of moving time.
+  changed re-render. The path ahead is drawn on a canvas, not built as DOM,
+  because it repaints at that rate.
 
 ## Layout
 
@@ -59,7 +59,7 @@ src/
   App.tsx                picks the screen from the session mode; stacks the overlays
   bridge/                the contract with Kotlin and stride-core (types, accessors, entry points)
   store/                 Zustand: session (from Kotlin), ui (menus, sleep), welcome (choices), trailmate (schedules, routes)
-  lib/                   pure logic: session rules, schedule (TrailMate plans parsed), units and formatting, the live chart's buffer, layout and painter
+  lib/                   pure logic: session rules, schedule (TrailMate plans parsed), units and formatting, the path ahead's geometry and painter, the live chart's buffer, layout and painter (not mounted)
   theme/                 types.ts, themes/trailmate.ts, tokens.ts (scale, CSS variables), global.css
   hooks/                 useTap/useStepper, useClock, useIdleSleep, useScheduleFeed
   components/
@@ -99,7 +99,9 @@ speed come from a foot pod (Footpod.kt; Settings → Devices) and show a dash
 without one; `tools/sim.py pod on` fakes one on the emulator. The incline and speed rails
 run down the sides from the bottom of that bar: a fixed + and −, with a
 scrolling list of stops between them. Start, fan and stop are docked along
-the bottom. The hero sits in the middle. During a TrailMate workout the step
+the bottom. The hero fills the middle: a 400 m lap oval on a manual run, the
+path ahead (the plan's ground, rising before a climb arrives) on a route or a
+workout. During a TrailMate workout the step
 under way (where it is, its target, what is left or NEXT, and what comes
 next) docks along the bottom on top of the controls, and the heart rate
 gains its zone and what heart-rate control is doing; over another app the

@@ -459,14 +459,14 @@ describe('workout', () => {
     expect(screen.getByText('Belt matched to the pod.')).toBeTruthy();
   });
 
-  it("shows the chart on every run, and names a route's stretch above it", () => {
+  it("shows the lap oval on a manual run, and the path with its stretch named on a route", () => {
     render(<App />);
     act(() => window.render({ mode: 'running', distance: 900 }));
-    expect(screen.getByLabelText('Heart rate, speed and incline')).toBeTruthy();
-    expect(screen.queryByText('laps · 400 m')).toBeNull();
+    // The lap count, not the 2 km/h stop in the speed rail.
+    expect(screen.getByText('laps · 400 m').previousElementSibling?.textContent).toBe('2');
     act(() => window.render({ mode: 'running', segments: 4, segment: 1, segmentLabel: 'Settle in', plan: 'Steady' }));
     expect(screen.getByText('Settle in')).toBeTruthy();
-    expect(screen.getByLabelText('Heart rate, speed and incline')).toBeTruthy();
+    expect(screen.queryByText('laps · 400 m')).toBeNull();
   });
 
   it('goes straight to a stop picked from a rail, and steps from + and −', () => {
@@ -647,14 +647,14 @@ describe('apps', () => {
 
     act(() => window.overApp(true));
     expect(document.documentElement.classList.contains('over-app')).toBe(true);
-    expect(screen.queryByLabelText('Heart rate, speed and incline')).toBeNull();
+    expect(screen.queryByText('laps · 400 m')).toBeNull();
     expect(screen.getByLabelText('STOP')).toBeTruthy();
     press('BACK');
     expect(b.closeApp).toHaveBeenCalled();
 
     act(() => window.overApp(false));
     expect(document.documentElement.classList.contains('over-app')).toBe(false);
-    expect(screen.getByLabelText('Heart rate, speed and incline')).toBeTruthy();
+    expect(screen.getByText('laps · 400 m')).toBeTruthy();
   });
 
   it('slides the metrics and the controls away from their grips, and back', () => {

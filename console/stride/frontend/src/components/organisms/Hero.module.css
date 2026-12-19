@@ -1,5 +1,6 @@
 /* The hero band, 150 – 554, between the rails: the warm-up and cool-down
-   panel. The chart has the whole space between the docks (.charted). */
+   panel. The oval and the path have the whole space between the docks
+   (.stage). */
 .hero {
   position: absolute;
   left: 50%;
@@ -8,14 +9,15 @@
   width: 732px;
   height: 404px;
 }
-/* ---- chart --------------------------------------------------------------- */
-/* Not the hero band: the chart takes all the room the docks leave, the
-   rails either side (150), the strip above (140) and the bottom dock
-   (--dock-h), held 24px clear of each.
+/* ---- oval and path -------------------------------------------------------- */
+/* Not the hero band: the oval and the path take all the room the docks leave,
+   the rails either side (150), the strip above (140) and the bottom dock
+   (--dock-h), held 24px clear of each. Both are drawn at 732x404 and scaled
+   to fit, centred.
 
-   A route names its stretch above the chart and notes a hand-taken incline
-   beneath it; a workout's band does both, so there the chart has it all. */
-.charted {
+   A route names its stretch above the path and notes a hand-taken incline
+   beneath it; a workout's band does both, so there the path has it all. */
+.stage {
   position: absolute;
   left: 174px;
   right: 174px;
@@ -24,9 +26,32 @@
   display: flex;
   flex-direction: column;
 }
-.chart {
+.oval,
+.canvas {
+  display: block;
   flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
 }
+
+/* The lap count, over the oval's centre. */
+.lap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.lapCaption {
+  margin-top: 10px;
+}
+
 .segment {
   padding-bottom: 10px;
   text-align: center;

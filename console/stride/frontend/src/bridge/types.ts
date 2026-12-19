@@ -298,6 +298,22 @@ export interface AppEntry {
   icon?: string;
 }
 
+export interface TrackPoint {
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+}
+
+/** STRIDE.track(): the 400 m stadium, measured by true arc-length. */
+export interface Track {
+  pathD(inset: number): string;
+  atFraction(f: number): TrackPoint;
+  dashFraction(f: number): number;
+  laps(metres: number): number;
+  lapFraction(metres: number): number;
+}
+
 export interface UiMeta {
   id: string;
   name: string;
@@ -307,6 +323,7 @@ export interface UiMeta {
 
 /** window.STRIDE — only the parts this interface uses. */
 export interface StrideCore {
+  track(opts: { straight: number; radius: number; cx: number; cy: number; squash: number }): Track;
   tap(el: Element, fn: (e: Event) => void): Element;
   stepper(el: Element, fn: (delta: number) => void, fine: number, coarse: number): Element;
   suppress(ms: number): void;

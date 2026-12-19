@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Plan, PlanStep, SessionMode, SessionState } from '../bridge/types';
+import { elevationFor, type Elevation } from '../lib/path/geometry';
 import { normaliseMode } from '../lib/session';
 import { record } from './history';
 
@@ -14,6 +15,8 @@ interface SessionStore {
   planSteps: PlanStep[];
   /** A route's steps are metres; a workout's are seconds. */
   planByDistance: boolean;
+  /** The plan's ground, for the path ahead (PathHero). */
+  elevation: Elevation;
 
   render(s: SessionState): void;
   setPlan(p: Plan | null | undefined): void;
@@ -25,6 +28,7 @@ export const useSession = create<SessionStore>()((set) => ({
   planName: '',
   planSteps: [],
   planByDistance: false,
+  elevation: elevationFor([]),
 
   render(s) {
     const mode = normaliseMode(s && s.mode);
@@ -33,7 +37,8 @@ export const useSession = create<SessionStore>()((set) => ({
   },
 
   setPlan(p) {
-    set({ planName: (p && p.name) || '', planSteps: (p && p.steps) || [], planByDistance: !!(p && p.byDistance) });
+    const steps = (p && p.steps) || [];
+    set({ planName: (p && p.name) || '', planSteps: steps, planByDistance: !!(p && p.byDistance), elevation: elevationFor(steps) });
   },
 }));
 
