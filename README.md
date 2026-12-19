@@ -175,6 +175,116 @@ to run before anyone steps on a change, and troubleshooting.
 
 ---
 
+## Setting up a new computer
+
+STRIDE can be built on a Mac without installing Java or the Android SDK
+there. The Gradle build runs in a Podman virtual machine called `stride`,
+inside a container that has JDK 17 and the Android SDK (the `stride-dev`
+image). The Makefile and `Containerfile` for that build are in
+[treadmill-manager](https://github.com/remainstheday/treadmill-manager),
+a private repository, so you need access to it. If you'd rather install the
+toolchain on the Mac, follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+instead.
+
+**1. Install the tools.** You need [Homebrew](https://brew.sh) first.
+
+```sh
+xcode-select --install                                # git and make
+brew install podman node gh
+brew install --cask android-platform-tools            # adb
+softwareupdate --install-rosetta --agree-to-license   # Apple Silicon only
+```
+
+Google publishes the Linux Android build tools only for x86-64. On Apple
+Silicon, the container runs them through Rosetta.
+
+**2. Clone both repositories side by side.**
+
+```sh
+mkdir -p ~/Desktop/development/nordiktrack && cd ~/Desktop/development/nordiktrack
+git clone https://github.com/remainstheday/strideApp.git
+gh auth login                                          # treadmill-manager is private
+gh repo clone remainstheday/treadmill-manager
+```
+
+**3. Create the `stride` VM.**
+
+```sh
+podman machine init --cpus 4 --memory 8192 --disk-size 60 stride
+podman machine start stride
+```
+
+If you skip this step, the Makefile creates the VM the first time it needs it.
+It does not pass `--disk-size`, so the disk defaults to 100 GB.
+
+**4. Bring the signing key over.** The console accepts an update to STRIDE
+only if it is signed with the same key as the copy already installed.
+Copy `stride-release.jks` from the old computer, for example to
+`~/stride-release.jks`. Use a USB stick, AirDrop or a password manager, and
+never commit it. Then create `console/stride/local.properties` in
+`strideApp`. Git ignores this file.
+
+```properties
+stride.keystore=/Users/<you>/stride-release.jks
+stride.keystore.password=...
+stride.key.alias=stride
+stride.key.password=...
+```
+
+If the key is lost, the only way to put a new build on the console is to
+uninstall STRIDE first, and that erases its people and settings.
+
+**5. Build.**
+
+```sh
+cd ~/Desktop/development/nordiktrack/treadmill-manager
+make stride-release STRIDE_REPO=../strideApp   # signed with your key: what goes on the treadmill
+make stride-apk STRIDE_REPO=../strideApp       # or a debug build, for the bench
+```
+
+Gradle runs under emulation, so builds are slow. A debug build took about
+10 minutes and a release build about 13, and that was with the image and
+Gradle's cache already in place. On a new computer, the first build also
+builds the image and downloads the Android SDK and Gradle's dependencies, so
+expect it to take longer. The cache is kept in the `stride-gradle` volume for
+later builds. The APKs go to `console/stride/app/build/outputs/apk/`.
+
+If you leave out `STRIDE_REPO`, the Makefile builds the copy of STRIDE inside
+treadmill-manager (`treadmill-manager/stride`). That copy is maintained
+separately and has features this repository doesn't, such as the live feed,
+offline maps and Strava. Choose one copy for the console and keep using it.
+
+**6. Install on the console.** First pair the Mac with the console over
+Wireless debugging. Step 1.4 of [docs/INSTALL.md](docs/INSTALL.md) explains
+how. Then run:
+
+```sh
+make stride-install STRIDE_REPO=../strideApp DEVICE=<console-ip>:<connect-port> \
+     APK=../strideApp/console/stride/app/build/outputs/apk/release/app-release.apk
+```
+
+The connect port changes every time the console reboots. Read the current one
+from *Developer options → Wireless debugging*.
+
+**7. Work on the interface** (optional). This runs on the Mac and doesn't use
+the VM:
+
+```sh
+cd ~/Desktop/development/nordiktrack/strideApp/console/stride/frontend
+npm ci
+npm test
+npm run dev      # http://localhost:5173/trailmate.html
+```
+
+**When you're done**, stop the VM so it stops using its 4 CPUs and 8 GB of
+memory. Stopping it keeps its images and caches.
+
+```sh
+podman machine stop stride
+```
+
+---
+
 ## Fork it
 
 Please do. STRIDE is [Apache-2.0](LICENSE), so you can change it, ship it, sell
